@@ -1,0 +1,11 @@
+[package]
+name = "cross_clues"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+teloxide = { version = "*", features = ["macros"] }
+pretty_env_logger = "0.5.0"
+dotenvy = "0.15.7"
+tokio = { version = "*", features = ["rt-multi-thread", "macros"] }
+rand = "*"
