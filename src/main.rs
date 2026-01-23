@@ -1,19 +1,15 @@
-use std::{
-    collections::HashMap,
-    env,
-    sync::{Arc, Mutex},
-};
+use std::env;
 
-use rand::seq::IndexedRandom;
-use teloxide::{prelude::*, repls::CommandReplExt, utils::command::BotCommands};
+use teloxide::prelude::*;
 
 mod commands;
+mod game;
 mod state;
 mod words;
 
 use commands::{Command, handle_command};
 use state::Games;
-use words::prepare_words;
+use words::{Words, prepare_words};
 
 #[tokio::main]
 async fn main() {
@@ -24,11 +20,13 @@ async fn main() {
     let words = prepare_words();
     let games: Games = Default::default();
 
-    let handler = dptree::entry().branch(
-        Update::filter_message()
-            .filter_command::<Command>()
-            .endpoint(handle_command),
-    );
+    let handler = Update::filter_message()
+        .filter_command::<Command>()
+        .endpoint(
+            |bot: Bot, msg: Message, cmd: Command, games: Games, words: Words| async move {
+                handle_command(bot, msg, cmd, games, words).await
+            },
+        );
 
     Dispatcher::builder(bot, handler)
         .dependencies(dptree::deps![games, words])

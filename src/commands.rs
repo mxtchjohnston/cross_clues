@@ -1,4 +1,4 @@
-use crate::state::Games;
+use crate::{game::new_game, state::Games};
 //use teloxide::{dispatching::dialogue::GetChatId, utils::command};
 
 use teloxide::prelude::*;
@@ -34,14 +34,24 @@ pub async fn handle_command(
 ) -> ResponseResult<()> {
     match cmd {
         Command::Start => {
-            bot.send_message(msg.chat.id, "Welcome to Cross Connections")
-                .await?;
+            let mut games = games.lock().await;
+
+            let game = new_game(msg.chat.id, &words);
+            let board_text = game.render();
+
+            games.insert(msg.chat.id, game);
+            bot.send_message(msg.chat.id, board_text).await?;
         }
         Command::Help => {
             bot.send_message(msg.chat.id, help_text()).await?;
         }
         Command::Board => {
-            bot.send_message(msg.chat.id, "Board here").await?;
+            let games = games.lock().await;
+            if let Some(game) = games.get(&msg.chat.id) {
+                bot.send_message(msg.chat.id, game.render()).await?;
+            } else {
+                bot.send_message(msg.chat.id, "No active game here").await?;
+            }
         }
         Command::New => {
             bot.send_message(msg.chat.id, "Starting a new game...")
