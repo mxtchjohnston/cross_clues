@@ -7,6 +7,7 @@ static WORDS: &str = include_str!("../nouns.txt");
 pub type Words = Arc<Vec<String>>;
 
 pub fn prepare_words() -> Words {
+    log::info!("Preparing words...");
     Arc::new(
         WORDS
             .lines()

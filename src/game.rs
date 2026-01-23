@@ -21,7 +21,7 @@ pub fn new_game(chat_id: ChatId, words: &Words) -> Game {
         }
     }
 
-    Game {
+    let game = Game {
         chat_id,
         board,
         grid,
@@ -30,5 +30,8 @@ pub fn new_game(chat_id: ChatId, words: &Words) -> Game {
         phase: crate::state::Phase::WaitingForPlayers,
         turn: None,
         score: 0,
-    }
+    };
+
+    log::info!("Created Game: {}", game.chat_id);
+    game
 }

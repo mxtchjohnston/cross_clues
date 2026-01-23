@@ -32,6 +32,7 @@ pub struct Cell {
     pub col: Col,
 }
 
+#[derive(Debug)]
 pub struct Board {
     pub rows: [String; 5],
     pub cols: [String; 5],
@@ -61,12 +62,14 @@ pub enum Phase {
     Finished,
 }
 
+#[derive(Debug)]
 pub struct Turn {
     pub cell: Cell,
     pub clue: Option<String>,
     pub votes: HashMap<UserId, Cell>,
 }
 
+#[derive(Debug)]
 pub struct Game {
     pub chat_id: ChatId,
     pub board: Board,

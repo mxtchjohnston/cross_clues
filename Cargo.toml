@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 teloxide = { version = "*", features = ["macros"] }
+log = "*"
 pretty_env_logger = "0.5.0"
 dotenvy = "0.15.7"
 tokio = { version = "*", features = ["rt-multi-thread", "macros"] }

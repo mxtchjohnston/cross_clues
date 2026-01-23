@@ -1,8 +1,8 @@
 use crate::{game::new_game, state::Games};
 //use teloxide::{dispatching::dialogue::GetChatId, utils::command};
 
-use teloxide::prelude::*;
 use teloxide::utils::command::BotCommands;
+use teloxide::{prelude::*, utils::command};
 
 use crate::words::{self, Words, word_handler};
 
@@ -23,6 +23,9 @@ pub enum Command {
 
     #[command(description = "Get a random word")]
     Word,
+
+    #[command(description = "Get debug info")]
+    Debug,
 }
 
 pub async fn handle_command(
@@ -40,6 +43,7 @@ pub async fn handle_command(
             let board_text = game.render();
 
             games.insert(msg.chat.id, game);
+            log::info!("Created Game: {}", msg.chat.id);
             bot.send_message(msg.chat.id, board_text).await?;
         }
         Command::Help => {
@@ -59,6 +63,12 @@ pub async fn handle_command(
         }
         Command::Word => {
             word_handler(bot, msg, words).await?;
+        }
+        Command::Debug => {
+            let games = games.lock().await;
+            if let Some(game) = games.get(&msg.chat.id) {
+                bot.send_message(msg.chat.id, format!("{:?}", game)).await?;
+            }
         }
     }
 
