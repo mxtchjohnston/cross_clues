@@ -4,6 +4,7 @@ use teloxide::prelude::*;
 
 mod commands;
 mod game;
+mod player;
 mod state;
 mod words;
 

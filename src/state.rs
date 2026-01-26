@@ -1,14 +1,14 @@
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
-use teloxide::types::{ChatId, ChatMember, UserId};
+use teloxide::types::{ChatId, UserId};
 use tokio::sync::Mutex;
 
-use crate::words::Words;
 use std::fmt::Write;
 
 pub type Games = Arc<Mutex<HashMap<ChatId, Game>>>;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Row {
     A,
     B,
@@ -17,7 +17,7 @@ pub enum Row {
     E,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Col {
     One,
     Two,
@@ -26,19 +26,19 @@ pub enum Col {
     Five,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Cell {
     pub row: Row,
     pub col: Col,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Board {
     pub rows: [String; 5],
     pub cols: [String; 5],
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CellState {
     Hidden,
     Revealed,
@@ -47,13 +47,13 @@ pub enum CellState {
 
 pub type Grid = HashMap<Cell, CellState>;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Player {
     pub id: UserId,
     pub name: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Phase {
     WaitingForPlayers,
     WaitingForClue { player: UserId, cell: Cell },
@@ -62,14 +62,14 @@ pub enum Phase {
     Finished,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Turn {
     pub cell: Cell,
     pub clue: Option<String>,
     pub votes: HashMap<UserId, Cell>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Game {
     pub chat_id: ChatId,
     pub board: Board,

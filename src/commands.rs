@@ -1,10 +1,14 @@
+use crate::state::Player;
 use crate::{game::new_game, state::Games};
 //use teloxide::{dispatching::dialogue::GetChatId, utils::command};
 
+use teloxide::types::InputFile;
 use teloxide::utils::command::BotCommands;
 use teloxide::{prelude::*, utils::command};
 
 use crate::words::{self, Words, word_handler};
+
+use crate::player::{join_handler, leave_handler};
 
 #[derive(BotCommands, Clone)]
 #[command(description = "Cross Connections commands", rename_rule = "lowercase")]
@@ -14,6 +18,12 @@ pub enum Command {
 
     #[command(description = "show help")]
     Help,
+
+    #[command(description = "Join the current game")]
+    Join,
+
+    #[command(description = "Leave the current game")]
+    Leave,
 
     #[command(description = "show the current Game State")]
     Board,
@@ -37,17 +47,32 @@ pub async fn handle_command(
 ) -> ResponseResult<()> {
     match cmd {
         Command::Start => {
-            let mut games = games.lock().await;
+            if msg.chat.is_private() {
+                bot.send_message(msg.chat.id, "Hello, add me to a group and use /start to begin a new game. Or wait until it is your turn to receive a clue.").await?;
+            } else {
+                let mut games = games.lock().await;
 
-            let game = new_game(msg.chat.id, &words);
-            let board_text = game.render();
+                let mut game = new_game(msg.chat.id, &words);
+                let sender = Player {
+                    id: msg.from().unwrap().id,
+                    name: msg.from().unwrap().first_name.clone(),
+                };
+                game.players.push(sender);
+                let board_text = game.render();
 
-            games.insert(msg.chat.id, game);
-            log::info!("Created Game: {}", msg.chat.id);
-            bot.send_message(msg.chat.id, board_text).await?;
+                games.insert(msg.chat.id, game);
+                log::info!("Created Game: {}", msg.chat.id);
+                bot.send_message(msg.chat.id, board_text).await?;
+            }
         }
         Command::Help => {
             bot.send_message(msg.chat.id, help_text()).await?;
+        }
+        Command::Join => {
+            join_handler(bot, msg, games).await?;
+        }
+        Command::Leave => {
+            leave_handler(bot, msg, games).await?;
         }
         Command::Board => {
             let games = games.lock().await;
@@ -67,7 +92,14 @@ pub async fn handle_command(
         Command::Debug => {
             let games = games.lock().await;
             if let Some(game) = games.get(&msg.chat.id) {
-                bot.send_message(msg.chat.id, format!("{:?}", game)).await?;
+                let json = serde_json::to_string_pretty(&game).unwrap();
+                bot.send_document(
+                    msg.chat.id,
+                    InputFile::memory(json.into_bytes()).file_name("game.json"),
+                )
+                .await?;
+            } else {
+                bot.send_message(msg.chat.id, "No active game.").await?;
             }
         }
     }
